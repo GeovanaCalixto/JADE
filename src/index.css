@@ -1443,62 +1443,427 @@ button {
 
 .acoes-formulario,
 .acoes-registro {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
 }
 
 .botao-secundario,
 .botao-editar,
 .botao-excluir {
-    border-radius: 999px;
-    padding: 0.7rem 1rem;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .botao-secundario,
 .botao-editar {
-    color: #176f5c;
-    background: #eff9f5;
-    border: 1px solid #b9dfd4;
+  color: #176f5c;
+  background: #eff9f5;
+  border: 1px solid #b9dfd4;
 }
 
 .botao-excluir {
-    color: #a33b3b;
-    background: #fff3f1;
-    border: 1px solid #efc4be;
+  color: #a33b3b;
+  background: #fff3f1;
+  border: 1px solid #efc4be;
 }
 
 @media (max-width: 640px) {
-    .painel-topo {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 0.75rem;
-        align-items: flex-start;
-    }
+  .painel-topo {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
 
-    .painel-topo .painel-foto {
-        flex: 0 0 92px;
-    }
+  .painel-topo .painel-foto {
+    flex: 0 0 92px;
+  }
 
-    .painel-topo .painel-titulo {
-        flex: 1 1 calc(100% - 110px);
-        min-width: 0;
-    }
+  .painel-topo .painel-titulo {
+    flex: 1 1 calc(100% - 110px);
+    min-width: 0;
+  }
 
-    .painel-topo .botao-editar-gestacao {
-        flex: 0 0 auto;
-        width: auto;
-        max-width: 100%;
-        min-width: 0;
-        margin-left: auto;
-        padding: 0.6rem 0.9rem;
-        font-size: 0.85rem;
-        line-height: 1;
-        white-space: nowrap;
-    }
+  .painel-topo .botao-editar-gestacao {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: auto;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
 }
 
+/* Acompanhamento detalhado da gestação */
+
+.painel-titulo .botao-editar-gestacao {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  margin: 14px 0 0;
+  min-width: 0;
+  white-space: nowrap;
+  width: auto;
+}
+
+.painel-coluna-principal {
+  display: grid;
+  gap: 14px;
+}
+
+.painel-progresso {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  padding: 14px;
+}
+
+.painel-progresso p,
+.progresso-gestacao p {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 5px;
+}
+
+.painel-progresso strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.painel-progresso span {
+  color: rgba(255, 255, 255, 0.8);
+  display: block;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.painel-ilustracao-barriga {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.painel-ilustracao-barriga img {
+  height: 58px;
+  object-fit: contain;
+  width: 58px;
+}
+
+.barra-progresso {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  grid-column: 1 / -1;
+  height: 7px;
+  overflow: hidden;
+}
+
+.barra-progresso span {
+  background: #f2dca6;
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  margin: 0;
+  transition: width 0.35s ease;
+}
+
+.resumo-gestacao-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.ilustracao-barriga {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 18px;
+  display: flex;
+  flex: 0 0 96px;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  min-height: 96px;
+  padding: 8px;
+  text-align: center;
+}
+
+.ilustracao-barriga img {
+  height: 58px;
+  object-fit: contain;
+  width: 58px;
+}
+
+.ilustracao-barriga span {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.62rem;
+  line-height: 1.2;
+}
+
+.progresso-gestacao {
+  align-items: center;
+  background: linear-gradient(135deg, #e6f3ec, #d5ecdf);
+  border: 1px solid #c4dfd2;
+  border-radius: 22px;
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.9fr);
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.progresso-gestacao p {
+  color: #397663;
+}
+
+.progresso-gestacao h2 {
+  color: #214b40;
+  font-size: 1.45rem;
+  margin: 0 0 6px;
+}
+
+.progresso-gestacao span {
+  color: #5d7c72;
+  font-size: 0.86rem;
+}
+
+.progresso-visual {
+  display: grid;
+  gap: 9px;
+}
+
+.progresso-gestacao .barra-progresso {
+  background: rgba(35, 103, 82, 0.16);
+  height: 10px;
+}
+
+.progresso-gestacao .barra-progresso span {
+  background: linear-gradient(90deg, #2c7b64, #6aad91);
+}
+
+.legenda-progresso {
+  color: #648177;
+  display: flex;
+  font-size: 0.7rem;
+  justify-content: space-between;
+}
+
+.legenda-progresso strong {
+  color: #286b55;
+  font-size: inherit;
+}
+
+.dados-referencia {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.dados-referencia article {
+  background: rgba(255, 255, 255, 0.56);
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+}
+
+.dados-referencia article span {
+  color: #5d7c72;
+  font-size: 0.69rem;
+  line-height: 1.3;
+}
+
+.dados-referencia article strong {
+  color: #214b40;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.texto-ajuda-dpp {
+  margin: 0;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .painel-titulo .botao-editar-gestacao {
+    margin-left: 0;
+  }
+
+  .progresso-gestacao {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .ilustracao-barriga {
+    flex-basis: 74px;
+    min-height: 74px;
+  }
+
+  .ilustracao-barriga img {
+    height: 46px;
+    width: 46px;
+  }
+
+  .dados-referencia {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .painel-progresso {
+    grid-template-columns: minmax(0, 1fr) 52px;
+  }
+
+  .painel-ilustracao-barriga img {
+    height: 48px;
+    width: 48px;
+  }
+
+  .resumo-gestacao {
+    flex-wrap: wrap;
+  }
+
+  .resumo-gestacao-texto {
+    flex-basis: calc(100% - 90px);
+  }
+}
+
+/* Ajuste visual do novo acompanhamento gestacional */
+
+.resumo-gestacao {
+  position: relative;
+  gap: 18px;
+  padding: 24px;
+}
+
+.resumo-gestacao>div:nth-child(2) {
+  min-width: 0;
+}
+
+.resumo-gestacao h2 {
+  font-size: clamp(1.45rem, 3.5vw, 2rem);
+  line-height: 1.15;
+  max-width: 420px;
+}
+
+.ilustracao-barriga {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  flex: 0 0 76px;
+  height: 76px;
+  margin-left: auto;
+  object-fit: contain;
+  padding: 9px;
+  width: 76px;
+}
+
+.progresso-gestacao {
+  background: #ffffff;
+  border: 1px solid rgba(44, 116, 94, 0.12);
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(33, 81, 67, 0.06);
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.progresso-gestacao>div:first-child p {
+  color: #397663;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 7px;
+}
+
+.progresso-gestacao h2 {
+  color: #214b40;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.progresso-gestacao span,
+.progresso-gestacao>p {
+  color: #668078;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.progresso-gestacao>p {
+  border-top: 1px solid #e1eee7;
+  margin: 16px 0 0;
+  padding-top: 15px;
+}
+
+.barra-progresso-gestacao {
+  background: #dcece4;
+  border-radius: 999px;
+  height: 9px;
+  margin-top: 18px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.barra-progresso-gestacao span {
+  background: linear-gradient(90deg, #17654f, #56ae8f);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  min-width: 8px;
+  transition: width 0.3s ease;
+}
+
+@media (max-width: 520px) {
+  .resumo-gestacao {
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  .resumo-gestacao h2 {
+    font-size: 1.35rem;
+  }
+
+  .ilustracao-barriga {
+    flex-basis: 56px;
+    height: 56px;
+    padding: 6px;
+    width: 56px;
+  }
+
+  .progresso-gestacao {
+    border-radius: 18px;
+    padding: 18px;
+  }
+}
+
+.ilustracao-barriga {
+  background: transparent;
+  object-fit: contain;
+  padding: 0;
+}
+
+.ilustracao-barriga {
+  flex-basis: 90px;
+  height: 90px;
+  width: 90px;
+}
+
+@media (max-width: 520px) {
+  .ilustracao-barriga {
+    flex-basis: 70px;
+    height: 70px;
+    width: 70px;
+  }
+}

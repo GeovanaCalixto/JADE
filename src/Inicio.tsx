@@ -26,20 +26,171 @@ type Props = {
     onAbrirFinanceiro: () => void;
 };
 
+const ilustracaoBarriga =
+    "https://openmoji.org/data/color/svg/1F930.svg";
+
 const animais = [
-    { inicio: 1, fim: 8, nome: "Pintinho", imagem: "https://openmoji.org/data/color/svg/1F423.svg", tamanho: "até cerca de 1,6 cm" },
-    { inicio: 9, fim: 12, nome: "Coelhinho", imagem: "https://openmoji.org/data/color/svg/1F430.svg", tamanho: "cerca de 5 a 6 cm" },
-    { inicio: 13, fim: 16, nome: "Raposinha", imagem: "https://openmoji.org/data/color/svg/1F98A.svg", tamanho: "cerca de 12 a 16 cm" },
-    { inicio: 17, fim: 20, nome: "Gatinho", imagem: "https://openmoji.org/data/color/svg/1F431.svg", tamanho: "cerca de 20 a 25 cm" },
-    { inicio: 21, fim: 24, nome: "Pandinha", imagem: "https://openmoji.org/data/color/svg/1F43C.svg", tamanho: "cerca de 27 a 30 cm" },
-    { inicio: 25, fim: 28, nome: "Koalinha", imagem: "https://openmoji.org/data/color/svg/1F428.svg", tamanho: "cerca de 34 a 38 cm" },
-    { inicio: 29, fim: 32, nome: "Elefantinho", imagem: "https://openmoji.org/data/color/svg/1F418.svg", tamanho: "cerca de 38 a 43 cm" },
-    { inicio: 33, fim: 36, nome: "Ursinho", imagem: "https://openmoji.org/data/color/svg/1F43B.svg", tamanho: "cerca de 43 a 47 cm" },
-    { inicio: 37, fim: 42, nome: "Cervo bebê", imagem: "https://openmoji.org/data/color/svg/1F98C.svg", tamanho: "cerca de 48 a 52 cm" },
+    {
+        inicio: 1,
+        fim: 8,
+        nome: "Pintinho",
+        imagem: "https://openmoji.org/data/color/svg/1F423.svg",
+        tamanho: "até cerca de 1,6 cm",
+        peso: "ainda muito pequeno",
+    },
+    {
+        inicio: 9,
+        fim: 12,
+        nome: "Coelhinho",
+        imagem: "https://openmoji.org/data/color/svg/1F430.svg",
+        tamanho: "cerca de 5 a 6 cm",
+        peso: "aproximadamente 10 a 15 g",
+    },
+    {
+        inicio: 13,
+        fim: 16,
+        nome: "Raposinha",
+        imagem: "https://openmoji.org/data/color/svg/1F98A.svg",
+        tamanho: "cerca de 12 a 16 cm",
+        peso: "aproximadamente 80 a 120 g",
+    },
+    {
+        inicio: 17,
+        fim: 20,
+        nome: "Gatinho",
+        imagem: "https://openmoji.org/data/color/svg/1F431.svg",
+        tamanho: "cerca de 20 a 25 cm",
+        peso: "aproximadamente 200 a 300 g",
+    },
+    {
+        inicio: 21,
+        fim: 24,
+        nome: "Pandinha",
+        imagem: "https://openmoji.org/data/color/svg/1F43C.svg",
+        tamanho: "cerca de 27 a 30 cm",
+        peso: "aproximadamente 500 a 650 g",
+    },
+    {
+        inicio: 25,
+        fim: 27,
+        nome: "Koalinha",
+        imagem: "https://openmoji.org/data/color/svg/1F428.svg",
+        tamanho: "cerca de 35 cm da cabeça aos pés",
+        peso: "aproximadamente 800 a 900 g",
+    },
+    {
+        inicio: 28,
+        fim: 28,
+        nome: "Koalinha",
+        imagem: "https://openmoji.org/data/color/svg/1F428.svg",
+        tamanho: "aproximadamente 37,5 cm da cabeça aos pés",
+        peso: "aproximadamente 1.000 g",
+    },
+    {
+        inicio: 29,
+        fim: 32,
+        nome: "Elefantinho",
+        imagem: "https://openmoji.org/data/color/svg/1F418.svg",
+        tamanho: "cerca de 38 a 43 cm",
+        peso: "aproximadamente 1,1 a 1,7 kg",
+    },
+    {
+        inicio: 33,
+        fim: 36,
+        nome: "Ursinho",
+        imagem: "https://openmoji.org/data/color/svg/1F43B.svg",
+        tamanho: "cerca de 43 a 47 cm",
+        peso: "aproximadamente 1,9 a 2,6 kg",
+    },
+    {
+        inicio: 37,
+        fim: 42,
+        nome: "Cervo bebê",
+        imagem: "https://openmoji.org/data/color/svg/1F98C.svg",
+        tamanho: "cerca de 48 a 52 cm",
+        peso: "aproximadamente 2,8 a 3,6 kg",
+    },
 ];
 
+function criarDataLocal(valor: string) {
+    const [ano, mes, dia] = valor.split("-").map(Number);
+    return new Date(ano, mes - 1, dia, 12);
+}
+
 function textoData(data: Date) {
-    return data.toISOString().slice(0, 10);
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+function adicionarDias(data: Date, quantidade: number) {
+    const novaData = new Date(data);
+    novaData.setDate(novaData.getDate() + quantidade);
+    return novaData;
+}
+
+function calcularAcompanhamento(
+    dum: string | null,
+    dpp: string | null
+) {
+    let inicio: Date;
+    let previsaoParto: Date;
+
+    if (dpp) {
+        previsaoParto = criarDataLocal(dpp);
+        inicio = adicionarDias(previsaoParto, -280);
+    } else if (dum) {
+        inicio = criarDataLocal(dum);
+        previsaoParto = adicionarDias(inicio, 280);
+    } else {
+        return null;
+    }
+
+    const hoje = new Date();
+    hoje.setHours(12, 0, 0, 0);
+
+    const diasSemLimite = Math.round(
+        (hoje.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)
+    );
+
+    const diasPassados = Math.min(Math.max(diasSemLimite, 0), 280);
+    const semanas = Math.floor(diasPassados / 7);
+    const dias = diasPassados % 7;
+    const diasRestantes = Math.max(280 - diasPassados, 0);
+
+    return {
+        dpp: textoData(previsaoParto),
+        diaGestacao: diasPassados,
+        semanas,
+        dias,
+        diasRestantes,
+        porcentagem: (diasPassados / 280) * 100,
+        trimestre: semanas >= 28 ? 3 : semanas >= 14 ? 2 : 1,
+        semanaReferencia: Math.min(Math.max(semanas || 1, 1), 42),
+    };
+}
+
+function textoSemana(semanas: number, dias: number) {
+    return `${semanas} semana${semanas === 1 ? "" : "s"} e ${dias} dia${dias === 1 ? "" : "s"
+        }`;
+}
+
+function textoPeriodo(totalDias: number) {
+    const semanas = Math.floor(totalDias / 7);
+    const dias = totalDias % 7;
+
+    if (semanas === 0) {
+        return `${dias} dia${dias === 1 ? "" : "s"}`;
+    }
+
+    if (dias === 0) {
+        return `${semanas} semana${semanas === 1 ? "" : "s"}`;
+    }
+
+    return `${semanas} semana${semanas === 1 ? "" : "s"} e ${dias} dia${dias === 1 ? "" : "s"
+        }`;
 }
 
 function Inicio({
@@ -89,36 +240,26 @@ function Inicio({
         }
     }
 
-    function calcularSemana() {
-        if (!perfil) return null;
-
-        let inicio: Date | null = null;
-
-        if (perfil.data_ultima_menstruacao) {
-            inicio = new Date(`${perfil.data_ultima_menstruacao}T12:00:00`);
-        } else if (perfil.data_prevista_parto) {
-            inicio = new Date(`${perfil.data_prevista_parto}T12:00:00`);
-            inicio.setDate(inicio.getDate() - 280);
-        }
-
-        if (!inicio) return null;
-
-        const diferenca = Math.floor(
-            (new Date().getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)
-        );
-
-        return Math.min(Math.max(Math.floor(diferenca / 7) + 1, 1), 42);
-    }
-
-    const semana = calcularSemana();
+    const acompanhamento = useMemo(
+        () =>
+            calcularAcompanhamento(
+                perfil?.data_ultima_menstruacao ?? null,
+                perfil?.data_prevista_parto ?? null
+            ),
+        [perfil]
+    );
 
     const animal = useMemo(() => {
-        if (!semana) return null;
+        if (!acompanhamento) {
+            return null;
+        }
 
         return animais.find(
-            (item) => semana >= item.inicio && semana <= item.fim
+            (item) =>
+                acompanhamento.semanaReferencia >= item.inicio &&
+                acompanhamento.semanaReferencia <= item.fim
         );
-    }, [semana]);
+    }, [acompanhamento]);
 
     const diasCalendario = useMemo(() => {
         const primeiroDia = new Date(mes.getFullYear(), mes.getMonth(), 1);
@@ -133,13 +274,15 @@ function Inicio({
     }, [mes]);
 
     function formatarData(data: string | null) {
-        if (!data) return "Não informada";
+        if (!data) {
+            return "Não informada";
+        }
 
         return new Intl.DateTimeFormat("pt-BR", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
-        }).format(new Date(`${data}T12:00:00`));
+        }).format(criarDataLocal(data));
     }
 
     return (
@@ -159,48 +302,91 @@ function Inicio({
                             <div className="painel-titulo">
                                 <p>ACOMPANHAMENTO DA GESTAÇÃO</p>
                                 <h1>{perfil.nome_bebe}</h1>
+
                                 <span>
-                                    {semana
-                                        ? `${semana} semanas de muita espera e carinho`
+                                    {acompanhamento
+                                        ? `${textoSemana(
+                                            acompanhamento.semanas,
+                                            acompanhamento.dias
+                                        )} · ${acompanhamento.trimestre}º trimestre`
                                         : "Configure as datas para acompanhar"}
                                 </span>
-                            </div>
 
-                            <button
-                                className="botao-editar-gestacao"
-                                type="button"
-                                onClick={onEditarGestacao}
-                            >
-                                Editar
-                            </button>
+                                <button
+                                    className="botao-editar-gestacao"
+                                    type="button"
+                                    onClick={onEditarGestacao}
+                                >
+                                    Editar
+                                </button>
+                            </div>
                         </div>
 
-                        <div className="painel-conteudo">
-                            {animal && (
-                                <div className="painel-animal">
-                                    <img src={animal.imagem} alt={animal.nome} />
+                        {acompanhamento && (
+                            <div className="painel-conteudo">
+                                <div className="painel-coluna-principal">
+                                    <div className="painel-progresso">
+                                        <div>
+                                            <p>CAMINHO ATÉ A CHEGADA</p>
+                                            <strong>
+                                                Faltam {textoPeriodo(acompanhamento.diasRestantes)}
+                                            </strong>
+                                            <span>
+                                                Dia {acompanhamento.diaGestacao} de 280 ·{" "}
+                                                {Math.round(acompanhamento.porcentagem)}% concluído
+                                            </span>
+                                        </div>
+
+                                        <img
+                                            className="ilustracao-barriga"
+                                            src="onca-mae.png"
+                                            alt="Ilustração de uma onça-pintada grávida"
+                                        />
+
+
+                                        <div className="barra-progresso">
+                                            <span
+                                                style={{
+                                                    width: `${Math.max(
+                                                        2,
+                                                        Math.min(acompanhamento.porcentagem, 100)
+                                                    )}%`,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {animal && (
+                                        <div className="painel-animal">
+                                            <img src={animal.imagem} alt={animal.nome} />
+
+                                            <div>
+                                                <p>
+                                                    REFERÊNCIA DA {acompanhamento.semanaReferencia}ª
+                                                    SEMANA: {animal.nome}
+                                                </p>
+                                                <strong>{animal.tamanho}</strong>
+                                                <span>Peso de referência: {animal.peso}</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="datas-gestacao">
                                     <div>
-                                        <p>VISUAL DA FASE: {animal.nome}</p>
-                                        <strong>{animal.tamanho}</strong>
-                                        <span>Tamanho aproximado da Jade nesta semana.</span>
+                                        <span>Última menstruação</span>
+                                        <strong>
+                                            {formatarData(perfil.data_ultima_menstruacao)}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Previsão de parto</span>
+                                        <strong>{formatarData(acompanhamento.dpp)}</strong>
                                     </div>
                                 </div>
-                            )}
-
-                            <div className="datas-gestacao">
-                                <div>
-                                    <span>Última menstruação</span>
-                                    <strong>
-                                        {formatarData(perfil.data_ultima_menstruacao)}
-                                    </strong>
-                                </div>
-
-                                <div>
-                                    <span>Previsão de parto</span>
-                                    <strong>{formatarData(perfil.data_prevista_parto)}</strong>
-                                </div>
                             </div>
-                        </div>
+                        )}
                     </>
                 ) : (
                     <div className="gestacao-vazia">
@@ -272,9 +458,6 @@ function Inicio({
                         <small>Gastos e planejamento</small>
                     </div>
                 </button>
-
-
-
             </section>
 
             <section className="calendario-inicio">
@@ -298,6 +481,7 @@ function Inicio({
                         >
                             ←
                         </button>
+
                         <button
                             type="button"
                             onClick={() =>

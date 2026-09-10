@@ -16,11 +16,34 @@ type Evento = {
   data_evento: string;
 };
 
+type Referencia = {
+  inicio: number;
+  fim: number;
+  animal: string;
+  imagem: string;
+  comprimento: string;
+  peso: string;
+  frequencia: string;
+  texto: string;
+};
+
+type Acompanhamento = {
+  semanas: number;
+  dias: number;
+  diaGestacao: number;
+  diasRestantes: number;
+  trimestre: number;
+  previsaoParto: string;
+  idadeBebeSemanas: number;
+  idadeBebeDias: number;
+  porcentagem: number;
+};
+
 type Props = {
   session: Session;
 };
 
-const referencias = [
+const referencias: Referencia[] = [
   {
     inicio: 1,
     fim: 8,
@@ -28,6 +51,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F423.svg",
     comprimento: "até cerca de 1,6 cm",
     peso: "ainda muito pequeno",
+    frequencia: "em formação",
     texto: "O início de uma história única e cheia de carinho.",
   },
   {
@@ -37,6 +61,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F430.svg",
     comprimento: "cerca de 5 a 6 cm",
     peso: "aproximadamente 10 a 15 g",
+    frequencia: "referência avaliada em consultas",
     texto: "Uma fase de muitas transformações e descobertas.",
   },
   {
@@ -46,6 +71,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F98A.svg",
     comprimento: "cerca de 12 a 16 cm",
     peso: "aproximadamente 80 a 120 g",
+    frequencia: "110 a 160 bpm",
     texto: "A Jade segue crescendo a cada novo dia.",
   },
   {
@@ -55,6 +81,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F431.svg",
     comprimento: "cerca de 20 a 25 cm",
     peso: "aproximadamente 200 a 300 g",
+    frequencia: "110 a 160 bpm",
     texto: "Os momentos especiais desta fase começam a se revelar.",
   },
   {
@@ -64,16 +91,28 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F43C.svg",
     comprimento: "cerca de 27 a 30 cm",
     peso: "aproximadamente 500 a 650 g",
+    frequencia: "110 a 160 bpm",
     texto: "A conexão com a Jade fica cada vez mais presente.",
   },
   {
     inicio: 25,
+    fim: 27,
+    animal: "Koalinha",
+    imagem: "https://openmoji.org/data/color/svg/1F428.svg",
+    comprimento: "cerca de 34 a 36 cm da cabeça aos pés",
+    peso: "aproximadamente 800 a 900 g",
+    frequencia: "110 a 160 bpm",
+    texto: "A Jade cresce com força e a espera ganha ainda mais carinho.",
+  },
+  {
+    inicio: 28,
     fim: 28,
     animal: "Koalinha",
     imagem: "https://openmoji.org/data/color/svg/1F428.svg",
-    comprimento: "cerca de 34 a 38 cm",
-    peso: "aproximadamente 700 g a 1 kg",
-    texto: "A espera ganha ainda mais movimento, planos e amor.",
+    comprimento: "aproximadamente 37,5 cm da cabeça aos pés",
+    peso: "aproximadamente 1.000 g",
+    frequencia: "110 a 160 bpm",
+    texto: "A Jade entra no terceiro trimestre, em uma fase linda de crescimento.",
   },
   {
     inicio: 29,
@@ -82,6 +121,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F418.svg",
     comprimento: "cerca de 38 a 43 cm",
     peso: "aproximadamente 1,1 a 1,7 kg",
+    frequencia: "110 a 160 bpm",
     texto: "É tempo de preparar cada detalhe com calma.",
   },
   {
@@ -91,6 +131,7 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F43B.svg",
     comprimento: "cerca de 43 a 47 cm",
     peso: "aproximadamente 1,9 a 2,6 kg",
+    frequencia: "110 a 160 bpm",
     texto: "A chegada da Jade está ficando bem próxima.",
   },
   {
@@ -100,12 +141,81 @@ const referencias = [
     imagem: "https://openmoji.org/data/color/svg/1F98C.svg",
     comprimento: "cerca de 48 a 52 cm",
     peso: "aproximadamente 2,8 a 3,6 kg",
+    frequencia: "110 a 160 bpm",
     texto: "Uma fase muito especial, de espera e acolhimento.",
   },
 ];
 
+function criarDataLocal(valor: string) {
+  const [ano, mes, dia] = valor.split("-").map(Number);
+  return new Date(ano, mes - 1, dia, 12);
+}
+
 function dataTexto(data: Date) {
-  return data.toISOString().slice(0, 10);
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+
+  return `${ano}-${mes}-${dia}`;
+}
+
+function adicionarDias(data: Date, quantidade: number) {
+  const novaData = new Date(data);
+  novaData.setDate(novaData.getDate() + quantidade);
+  return novaData;
+}
+
+function textoSemanasDias(semanas: number, dias: number) {
+  const textoSemana = semanas === 1 ? "semana" : "semanas";
+  const textoDia = dias === 1 ? "dia" : "dias";
+
+  return `${semanas} ${textoSemana} e ${dias} ${textoDia}`;
+}
+
+function calcularAcompanhamento(
+  dum: string | null,
+  dpp: string | null
+): Acompanhamento | null {
+  let inicioGestacao: Date | null = null;
+  let previsaoParto: Date | null = null;
+
+  // A DPP definida pela equipe médica tem prioridade.
+  if (dpp) {
+    previsaoParto = criarDataLocal(dpp);
+    inicioGestacao = adicionarDias(previsaoParto, -280);
+  } else if (dum) {
+    inicioGestacao = criarDataLocal(dum);
+    previsaoParto = adicionarDias(inicioGestacao, 280);
+  }
+
+  if (!inicioGestacao || !previsaoParto) return null;
+
+  const hoje = new Date();
+  hoje.setHours(12, 0, 0, 0);
+
+  const diasDesdeInicio = Math.round(
+    (hoje.getTime() - inicioGestacao.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  const diaGestacao = Math.min(Math.max(diasDesdeInicio, 0), 280);
+  const semanas = Math.floor(diaGestacao / 7);
+  const dias = diaGestacao % 7;
+  const diasRestantes = Math.max(280 - diaGestacao, 0);
+
+  // A idade fetal é aproximadamente duas semanas menor que a idade gestacional.
+  const idadeBebeEmDias = Math.max(diaGestacao - 14, 0);
+
+  return {
+    semanas,
+    dias,
+    diaGestacao,
+    diasRestantes,
+    trimestre: semanas >= 28 ? 3 : semanas >= 14 ? 2 : 1,
+    previsaoParto: dataTexto(previsaoParto),
+    idadeBebeSemanas: Math.floor(idadeBebeEmDias / 7),
+    idadeBebeDias: idadeBebeEmDias % 7,
+    porcentagem: (diaGestacao / 280) * 100,
+  };
 }
 
 function Gestacao({ session }: Props) {
@@ -162,44 +272,23 @@ function Gestacao({ session }: Props) {
     setEventos((data ?? []) as Evento[]);
   }
 
-  function semanaAtual() {
-    let inicio: Date | null = null;
+  const acompanhamento = useMemo(
+    () => calcularAcompanhamento(dum || null, dpp || null),
+    [dum, dpp]
+  );
 
-    if (dum) {
-      inicio = new Date(`${dum}T12:00:00`);
-    } else if (dpp) {
-      inicio = new Date(`${dpp}T12:00:00`);
-      inicio.setDate(inicio.getDate() - 280);
-    }
-
-    if (!inicio) return null;
-
-    const hoje = new Date();
-    const dias = Math.floor(
-      (hoje.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)
-    );
-
-    return Math.min(Math.max(Math.floor(dias / 7) + 1, 1), 42);
-  }
-
-  const semana = semanaAtual();
+  const semanaReferencia = acompanhamento
+    ? Math.min(Math.max(acompanhamento.semanas, 1), 42)
+    : null;
 
   const referencia = useMemo(() => {
-    if (!semana) return null;
+    if (!semanaReferencia) return null;
 
     return referencias.find(
-      (item) => semana >= item.inicio && semana <= item.fim
+      (item) =>
+        semanaReferencia >= item.inicio && semanaReferencia <= item.fim
     );
-  }, [semana]);
-
-  const previsaoParto = useMemo(() => {
-    if (dpp) return dpp;
-    if (!dum) return null;
-
-    const data = new Date(`${dum}T12:00:00`);
-    data.setDate(data.getDate() + 280);
-    return dataTexto(data);
-  }, [dum, dpp]);
+  }, [semanaReferencia]);
 
   async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -261,14 +350,14 @@ function Gestacao({ session }: Props) {
       day: "2-digit",
       month: "long",
       year: "numeric",
-    }).format(new Date(`${data}T12:00:00`));
+    }).format(criarDataLocal(data));
   }
 
   function mudarMes(direcao: number) {
     setMes(new Date(mes.getFullYear(), mes.getMonth() + direcao, 1));
   }
 
-  const dias = useMemo(() => {
+  const diasCalendario = useMemo(() => {
     const primeiroDia = new Date(mes.getFullYear(), mes.getMonth(), 1);
     const inicio = new Date(primeiroDia);
     inicio.setDate(primeiroDia.getDate() - primeiroDia.getDay());
@@ -318,15 +407,19 @@ function Gestacao({ session }: Props) {
             onChange={(evento) => setDum(evento.target.value)}
           />
 
-          <p className="texto-ajuda">ou</p>
-
-          <label htmlFor="dpp">Data prevista do parto</label>
+          <label htmlFor="dpp">
+            Data prevista do parto definida pela equipe médica
+          </label>
           <input
             id="dpp"
             type="date"
             value={dpp}
             onChange={(evento) => setDpp(evento.target.value)}
           />
+
+          <p className="texto-ajuda">
+            Quando preenchida, a DPP será a referência principal do JADE.
+          </p>
 
           <button className="botao-principal" disabled={salvando}>
             {salvando ? "Guardando..." : "Começar acompanhamento"}
@@ -346,19 +439,68 @@ function Gestacao({ session }: Props) {
             </div>
 
             <div>
-              <p>SEMANA ATUAL</p>
+              <p>ACOMPANHAMENTO ATUAL</p>
               <h2>
-                {semana
-                  ? `${semana} semanas com a ${perfil.nome_bebe}`
+                {acompanhamento
+                  ? textoSemanasDias(
+                    acompanhamento.semanas,
+                    acompanhamento.dias
+                  )
                   : "Defina uma data"}
               </h2>
-              <span>
-                {previsaoParto
-                  ? `Previsão: ${formatarData(previsaoParto)}`
-                  : ""}
-              </span>
+
+              {acompanhamento && (
+                <>
+                  <span>{acompanhamento.trimestre}º trimestre</span>
+                  <br />
+                  <span>
+                    Dia {acompanhamento.diaGestacao} da gestação
+                  </span>
+                </>
+              )}
             </div>
+
+            <img
+              className="ilustracao-barriga"
+              src="/onca-mae.png" 
+              alt="Ilustração de uma onça-pintada grávida"
+            />
+
           </section>
+
+          {acompanhamento && (
+            <section className="progresso-gestacao">
+              <div>
+                <p>CAMINHO ATÉ O ENCONTRO</p>
+                <h2>
+                  Faltam{" "}
+                  {textoSemanasDias(
+                    Math.floor(acompanhamento.diasRestantes / 7),
+                    acompanhamento.diasRestantes % 7
+                  )}                </h2>
+                <span>
+                  DPP: {formatarData(acompanhamento.previsaoParto)}
+                </span>
+              </div>
+
+              <div
+                className="barra-progresso-gestacao"
+                aria-label={`${Math.round(acompanhamento.porcentagem)}% da gestação`}
+              >
+                <span
+                  style={{ width: `${acompanhamento.porcentagem}%` }}
+                />
+              </div>
+
+              <p>
+                Idade aproximada da bebê:{" "}
+                {textoSemanasDias(
+                  acompanhamento.idadeBebeSemanas,
+                  acompanhamento.idadeBebeDias
+                )}
+              </p>
+            </section>
+          )}
 
           {referencia && (
             <section className="referencia-semanal">
@@ -370,18 +512,22 @@ function Gestacao({ session }: Props) {
               <div>
                 <p>VISUAL DA FASE: {referencia.animal}</p>
                 <h2>{referencia.texto}</h2>
+
                 <span>
-                  Tamanho aproximado: {referencia.comprimento}
+                  Comprimento: {referencia.comprimento}
                   <br />
-                  Peso aproximado: {referencia.peso}
+                  Peso: {referencia.peso}
+                  <br />
+                  Frequência cardíaca de referência: {referencia.frequencia}
                 </span>
               </div>
             </section>
           )}
 
           <p className="aviso-medidas">
-            Medidas aproximadas para referência; o acompanhamento médico e o
-            ultrassom são sempre a fonte individual da gestação.
+            Medidas aproximadas para referência. Peso, tamanho e frequência
+            cardíaca devem ser acompanhados individualmente pela equipe médica
+            e pelos exames da gestação.
           </p>
 
           <details className="editar-gestacao">
@@ -400,10 +546,14 @@ function Gestacao({ session }: Props) {
                 id="editar-foto"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(evento) => setFoto(evento.target.files?.[0] ?? null)}
+                onChange={(evento) =>
+                  setFoto(evento.target.files?.[0] ?? null)
+                }
               />
 
-              <label htmlFor="editar-dum">Data da última menstruação</label>
+              <label htmlFor="editar-dum">
+                Data da última menstruação
+              </label>
               <input
                 id="editar-dum"
                 type="date"
@@ -411,13 +561,20 @@ function Gestacao({ session }: Props) {
                 onChange={(evento) => setDum(evento.target.value)}
               />
 
-              <label htmlFor="editar-dpp">Data prevista do parto</label>
+              <label htmlFor="editar-dpp">
+                Data prevista do parto definida pela equipe médica
+              </label>
               <input
                 id="editar-dpp"
                 type="date"
                 value={dpp}
                 onChange={(evento) => setDpp(evento.target.value)}
               />
+
+              <p className="texto-ajuda">
+                A DPP preenchida é usada como referência principal na
+                contagem.
+              </p>
 
               <button className="botao-principal" disabled={salvando}>
                 {salvando ? "Guardando..." : "Salvar alterações"}
@@ -462,7 +619,7 @@ function Gestacao({ session }: Props) {
         </div>
 
         <div className="grade-calendario">
-          {dias.map((dia) => {
+          {diasCalendario.map((dia) => {
             const data = dataTexto(dia);
             const eventosDoDia = eventos.filter(
               (evento) => evento.data_evento === data
